@@ -56,14 +56,19 @@ if (loginForm) {
         });
 
         const message = document.getElementById('message');
+console.log("Login response:", data);
+console.log("Login error:", error);
 
-        if (error) {
-            message.textContent = error.message;
-        } else {
-            message.textContent = 'Login successful!';
+if (error) {
+    message.textContent = error.message;
+    console.error("Login failed:", error);
+} else {
+    message.textContent = 'Login successful!';
 
-            window.location.href = '/dashboard.html';
-        }
+    console.log("Redirecting to dashboard...");
+
+    window.location.href = '/dashboard.html';
+}
 
     });
 
