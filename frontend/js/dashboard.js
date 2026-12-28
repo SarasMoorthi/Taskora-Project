@@ -965,7 +965,7 @@ if (
         taskMessage.textContent = editingTaskId
             ? 'Task update cancelled.'
             : 'Task creation cancelled.';
-
+                closeTaskPopup();
         return;
     }
 
