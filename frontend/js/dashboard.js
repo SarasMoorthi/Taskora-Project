@@ -732,6 +732,20 @@ if (isMovingToActive) {
     // Reload the board to restore the original task positions
     await loadTasks();
 
+    let errorMessage = 'Unable to update task position. Please try again.';
+
+if (typeof error === 'string') {
+    errorMessage = error;
+} else if (error?.message) {
+    errorMessage = error.message;
+} else if (error?.detail) {
+    errorMessage = typeof error.detail === 'string'
+        ? error.detail
+        : JSON.stringify(error.detail);
+} else if (error) {
+    errorMessage = JSON.stringify(error);
+}
+
     // Display only one error message
     alert(error.message);
 
