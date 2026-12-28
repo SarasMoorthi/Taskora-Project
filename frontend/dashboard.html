@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskora - Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+
+    <div class="brand">
+        <h1>Taskora</h1>
+        <p>Organise. Prioritise. Achieve.</p>
+    </div>
+
+    <div class="user-actions">
+        <span id="userEmail"></span>
+        <span id="userRole"></span>
+        <button id="logoutButton">Logout</button>
+    </div>
+
+</header>
+
+  
+<main>
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="adminPanel" class="dashboard-panel" hidden>
+
+        <h2>Admin Dashboard</h2>
+        <p>Manage Taskora users and their access.</p>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+
+            <div class="summary-card">
+                <div class="summary-icon">👥</div>
+                <p>Registered Users</p>
+                <h3 id="totalUsers">0</h3>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">📋</div>
+                <p>Total Tasks</p>
+                <h3 id="totalTasks">0</h3>
+            </div>
+
+        </div>
+
+        <!-- Registered Users -->
+        <h3>Registered Users</h3>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Registered On</th>
+                    </tr>
+                </thead>
+
+                <tbody id="adminUsers"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+
+<!-- SHARED TASK WORKSPACE -->
+<section id="taskWorkspace" class="dashboard-panel" hidden>
+
+    <div class="panel-heading">
+        <div>
+            <h2 id="taskBoardTitle">My Task Dashboard</h2>
+            <p>Organise and track your tasks.</p>
+        </div>
+    </div>
+
+    <!-- CREATE TASK BUTTON -->
+    <div class="task-toolbar">
+
+        <h3>Task Management</h3>
+
+        <button type="button" id="openTaskModal">
+            + Create New Task
+        </button>
+
+    </div>
+
+    <!-- CREATE TASK POPUP -->
+    <div id="taskModal" class="task-modal" hidden>
+
+        <div class="task-modal-backdrop"
+             id="taskModalBackdrop"></div>
+
+        <div class="task-modal-content">
+
+         <div class="task-modal-header">
+    <h3 id="taskModalTitle">Create New Task</h3>
+</div>
+
+<form id="taskForm" class="task-form-grid">
+
+    <!-- Task Title -->
+    <div class="form-field full-width">
+        <label for="taskTitle">Task Title</label>
+        <input
+            type="text"
+            id="taskTitle"
+            placeholder="Enter task title"
+            required
+        >
+    </div>
+
+    <!-- Description -->
+    <div class="form-field full-width">
+        <label for="taskDescription">Description</label>
+        <textarea
+            id="taskDescription"
+            placeholder="Describe your task"
+        ></textarea>
+    </div>
+
+    <!-- Admin Task Assignment -->
+    <div id="taskOwnerField" class="form-field full-width" hidden>
+        <label for="taskOwner">Assign Task To</label>
+        <select id="taskOwner">
+            <option value="">Select a user</option>
+        </select>
+    </div>
+
+    <!-- Priority -->
+    <div class="form-field">
+        <label for="taskPriority">Priority</label>
+        <select id="taskPriority">
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+        </select>
+    </div>
+
+    <!-- ETA -->
+    <div class="form-field">
+        <label for="taskDueDate">
+            ETA / Expected Completion Date
+        </label>
+        <input
+            type="date"
+            id="taskDueDate"
+        >
+    </div>
+
+    <!-- Buttons -->
+    <div class="task-form-actions full-width">
+        <button type="submit" id="taskSubmitButton">
+    Save Task
+</button>
+
+        <button
+            type="button"
+            id="cancelTaskModal"
+            class="cancel-button">
+            Cancel
+        </button>
+    </div>
+
+</form>
+
+
+
+            <p id="taskMessage"></p>
+
+        </div>
+
+    </div>
+    <!-- ACTIVE TASK SUMMARY -->
+    <div class="active-task-summary">
+
+        <div class="active-task-info">
+            <div>
+                <h3>Active Tasks</h3>
+                <p id="activeTaskRemaining">10 tasks available</p>
+            </div>
+
+            <strong id="activeTaskCount">0 / 10</strong>
+        </div>
+
+        <div class="active-task-progress">
+            <div id="activeTaskProgress"></div>
+        </div>
+
+    </div>
+
+
+    <!-- KANBAN BOARD -->
+    <div class="kanban-board">
+
+        <div class="kanban-column">
+            <h3>New</h3>
+            <p id="countNew">0 tasks</p>
+            <div id="tasksNew"></div>
+        </div>
+
+        <div class="kanban-column">
+            <h3>In Progress</h3>
+            <p id="countInProgress">0 tasks</p>
+            <div id="tasksInProgress"></div>
+        </div>
+
+        <div class="kanban-column">
+            <h3>Complete</h3>
+            <p id="countComplete">0 tasks</p>
+            <div id="tasksComplete"></div>
+        </div>
+
+        <div class="kanban-column">
+            <h3>On Hold</h3>
+            <p id="countOnHold">0 tasks</p>
+            <div id="tasksOnHold"></div>
+        </div>
+
+    </div>
+
+</section>
+
+
+</main>
+
+
+    <script type="module" src="/js/dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+
+import { supabase } from './supabase.js';
+
+// ===================================
+// SIGNUP FUNCTIONALITY
+// ===================================
+
+const signupForm = document.getElementById('signupForm');
+
+if (signupForm) {
+
+    signupForm.addEventListener('submit', async function(event) {
+
+        event.preventDefault();
+
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        const { data, error } = await supabase.auth.signUp({
+            email: email,
+            password: password
+        });
+
+        const message = document.getElementById('message');
+
+        if (error) {
+            message.textContent = error.message;
+        } else {
+            message.textContent = 'Registration successful! Please check your email for confirmation.';
+            signupForm.reset();
+        }
+
+    });
+
+}
+
+
+// ===================================
+// LOGIN FUNCTIONALITY
+// ===================================
+
+const loginForm = document.getElementById('loginForm');
+
+if (loginForm) {
+
+    loginForm.addEventListener('submit', async function(event) {
+
+        event.preventDefault();
+
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+
+        const message = document.getElementById('message');
+
+        if (error) {
+            message.textContent = error.message;
+        } else {
+            message.textContent = 'Login successful!';
+
+            window.location.href = '/dashboard.html';
+        }
+
+    });
+
+}
