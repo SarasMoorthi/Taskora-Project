@@ -356,6 +356,7 @@ def create_task(
             detail=str(e)
         )
 
+    
 # =============================================
 # UPDATE EXISTING TASK
 # =============================================
@@ -414,7 +415,6 @@ def update_task(
 
         if owner_changing:
 
-            # Verify the logged-in user's role
             profile_response = (
                 client
                 .table("profiles")
@@ -430,7 +430,6 @@ def update_task(
                     detail="Only administrators can reassign tasks"
                 )
 
-            # Retrieve the selected user's email
             target_response = (
                 client
                 .table("profiles")
@@ -449,30 +448,30 @@ def update_task(
             update_data["user_id"] = target_owner_id
             update_data["owner_email"] = target_response.data["email"]
 
-                    # =============================================
+        # =============================================
         # CHECK FOR DUPLICATE TASK TITLE
+        # Only when the title is being changed
         # =============================================
 
-        new_title = update_data.get(
-            "title",
-            existing_task["title"]
-        )
+        if "title" in update_data:
 
-        duplicate = find_duplicate_task(
-            client,
-            target_owner_id,
-            new_title,
-            exclude_task_id=task_id
-        )
+            new_title = update_data["title"]
 
-        if duplicate and not allow_duplicate:
-            raise HTTPException(
-                status_code=409,
-                detail={
-                    "message": "A task with this title already exists.",
-                    "duplicate_title": duplicate["title"]
-                }
+            duplicate = find_duplicate_task(
+                client,
+                target_owner_id,
+                new_title,
+                exclude_task_id=task_id
             )
+
+            if duplicate and not allow_duplicate:
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "message": "A task with this title already exists.",
+                        "duplicate_title": duplicate["title"]
+                    }
+                )
 
         # =============================================
         # ENFORCE 10 ACTIVE TASK LIMIT
@@ -547,7 +546,6 @@ def update_task(
             status_code=500,
             detail=str(e)
         )
-
 
 # =============================================
 # DELETE EXISTING TASK

@@ -542,6 +542,44 @@ card.appendChild(actions);
             }
 
 
+async function updateTaskViaApi(taskId, updateData, accessToken) {
+
+    const response = await fetch(
+        `https://taskora-6a5h.onrender.com/tasks/${taskId}`,
+        {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${accessToken}`
+            },
+            body: JSON.stringify(updateData)
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+
+        let errorMessage = 'Unable to update task.';
+
+        if (typeof result.detail === 'string') {
+            errorMessage = result.detail;
+
+        } else if (result.detail && typeof result.detail === 'object') {
+            errorMessage =
+                result.detail.message ||
+                result.detail.error ||
+                JSON.stringify(result.detail);
+
+        } else if (result.message) {
+            errorMessage = result.message;
+        }
+
+        throw new Error(errorMessage);
+    }
+
+    return result;
+}
 
 // =============================================
 // DRAG AND DROP - ALL COLUMNS
@@ -551,6 +589,13 @@ Object.entries(taskColumns).forEach(([status, column]) => {
 
     const container = document.getElementById(column.container);
     const dropZone = container.parentElement;
+
+        // Prevent duplicate drag-and-drop event listeners
+    if (dropZone.dataset.dragDropInitialized === 'true') {
+        return;
+    }
+
+    dropZone.dataset.dragDropInitialized = 'true';
 
     // Allow dropping anywhere inside the column
     dropZone.addEventListener('dragover', function (event) {
@@ -627,56 +672,13 @@ Object.entries(taskColumns).forEach(([status, column]) => {
                 throw new Error('Your login session has expired.');
             }
 
-            // Reusable function to update task through FastAPI
-            async function updateTaskViaApi(taskId, updateData) {
+      
 
-                const response = await fetch(
-                    `https://taskora-6a5h.onrender.com/tasks/${taskId}`,
-                    {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${session.access_token}`
-                        },
-                        body: JSON.stringify(updateData)
-                    }
-                );
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(
-                        result.detail || 'Unable to update task'
-                    );
-                }
-
-                return result;
-            }
 
             const originalStatus = draggedCard.dataset.status;
 
-            // =============================================
-// CHECK ACTIVE TASK LIMIT BEFORE MOVING
-// =============================================
 
-const isMovingToActive =
-    ACTIVE_STATUSES.includes(status) &&
-    !ACTIVE_STATUSES.includes(originalStatus);
 
-if (isMovingToActive) {
-
-    const currentTasks = [
-        ...document.querySelectorAll('.task-card')
-    ];
-
-    const ownerId = draggedCard.dataset.taskId;
-
-    const draggedTask = currentTasks.find(card =>
-        card.dataset.taskId === ownerId
-    );
-
-    // Only proceed to backend validation below.
-}
 
             const originalContainer = document.getElementById(
                 taskColumns[originalStatus].container
@@ -692,11 +694,12 @@ if (isMovingToActive) {
                 for (let i = 0; i < remainingCards.length; i++) {
 
                     await updateTaskViaApi(
-                        remainingCards[i].dataset.taskId,
-                        {
-                            sort_order: i
-                        }
-                    );
+    remainingCards[i].dataset.taskId,
+    {
+        sort_order: i
+    },
+    session.access_token
+);
 
                 }
 
@@ -709,14 +712,14 @@ if (isMovingToActive) {
 
             for (let i = 0; i < destinationCards.length; i++) {
 
-                await updateTaskViaApi(
-                    destinationCards[i].dataset.taskId,
-                    {
-                        status: status,
-                        sort_order: i
-                    }
-                );
-
+               await updateTaskViaApi(
+    destinationCards[i].dataset.taskId,
+    {
+        status: status,
+        sort_order: i
+    },
+    session.access_token
+);
             }
 
             console.log(
@@ -725,40 +728,27 @@ if (isMovingToActive) {
 
             await loadTasks();
 
+
         } catch (error) {
 
-    console.error('Drag and drop update error:', error);
+            console.error('Drag and drop update error:', error);
 
-    // Reload the board to restore the original task positions
-    await loadTasks();
+            // Restore the board using the latest database records
+            await loadTasks();
 
-    let errorMessage = 'Unable to update task position. Please try again.';
+            // Display the actual backend error
+            alert(
+                error.message ||
+                'Unable to update task position. Please try again.'
+            );
 
-if (typeof error === 'string') {
-    errorMessage = error;
-} else if (error?.message) {
-    errorMessage = error.message;
-} else if (error?.detail) {
-    errorMessage = typeof error.detail === 'string'
-        ? error.detail
-        : JSON.stringify(error.detail);
-} else if (error) {
-    errorMessage = JSON.stringify(error);
-}
+        }
 
-    // Display only one error message
-    alert(error.message);
+    }); // End drop event listener
 
-}
-
-    });
-
-
-});
+}); // End Object.entries(taskColumns).forEach
 
 } // End loadTasks()
-
-
 
 // =============================================
 // 7. CREATE AND EDIT TASKS
