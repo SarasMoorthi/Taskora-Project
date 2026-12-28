@@ -733,14 +733,16 @@ Object.entries(taskColumns).forEach(([status, column]) => {
 
             console.error('Drag and drop update error:', error);
 
-            // Restore the board using the latest database records
-            await loadTasks();
-
-            // Display the actual backend error
+             // Display the actual backend error
             alert(
                 error.message ||
                 'Unable to update task position. Please try again.'
             );
+
+            // Restore the board using the latest database records
+            await loadTasks();
+
+           
 
         }
 
