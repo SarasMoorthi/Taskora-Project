@@ -82,6 +82,48 @@ if (error) {
 
 }
 
+
+
+// ===================================
+// FORGOT PASSWORD FUNCTIONALITY
+// ===================================
+
+const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+
+if (forgotPasswordForm) {
+
+    forgotPasswordForm.addEventListener('submit', async function(event) {
+
+        console.log('Forgot Password form submitted');
+
+        event.preventDefault();
+
+        const email = document.getElementById('email').value;
+        const message = document.getElementById('message');
+
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${window.location.origin}/reset-password.html`
+        });
+
+        console.log('Password reset error:', error);
+
+        if (error) {
+
+            message.textContent = error.message;
+
+        } else {
+
+            message.textContent =
+                'If an account exists for this email, a password reset link will be sent. Please check your inbox.';
+
+            forgotPasswordForm.reset();
+
+        }
+
+    });
+
+}
+
  
 // ===================================
 // RESET PASSWORD FUNCTIONALITY
