@@ -34,7 +34,7 @@ if (error) {
 
     setTimeout(() => {
         window.location.href = '/login.html';
-    }, 3000);
+    }, 5000);
 }
 
 
