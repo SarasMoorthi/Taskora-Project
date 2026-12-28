@@ -64,16 +64,15 @@ if (loginForm) {
         });
 
         const message = document.getElementById('message');
-console.log("Login response:", data);
-console.log("Login error:", error);
+
 
 if (error) {
     message.textContent = error.message;
-    console.error("Login failed:", error);
+   
 } else {
     message.textContent = 'Login successful!';
 
-    console.log("Redirecting to dashboard...");
+    
 
     window.location.href = '/dashboard.html';
 }
@@ -94,7 +93,7 @@ if (forgotPasswordForm) {
 
     forgotPasswordForm.addEventListener('submit', async function(event) {
 
-        console.log('Forgot Password form submitted');
+        
 
         event.preventDefault();
 
@@ -105,7 +104,7 @@ if (forgotPasswordForm) {
             redirectTo: `${window.location.origin}/reset-password.html`
         });
 
-        console.log('Password reset error:', error);
+      
 
         if (error) {
 
