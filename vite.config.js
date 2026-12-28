@@ -13,6 +13,16 @@ export default defineConfig({
 
     build: {
         outDir: resolve(projectRoot, 'dist'),
-        emptyOutDir: true
+        emptyOutDir: true,
+
+        // Include all Taskora HTML pages
+        rollupOptions: {
+            input: {
+                index: resolve(projectRoot, 'frontend/index.html'),
+                login: resolve(projectRoot, 'frontend/login.html'),
+                signup: resolve(projectRoot, 'frontend/signup.html'),
+                dashboard: resolve(projectRoot, 'frontend/dashboard.html')
+            }
+        }
     }
 });
