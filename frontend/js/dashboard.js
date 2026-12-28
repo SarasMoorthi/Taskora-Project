@@ -305,7 +305,7 @@ let tasks = [];
 try {
 
     const response = await fetch(
-        'http://127.0.0.1:8000/tasks',
+        'https://taskora-6a5h.onrender.com/tasks',
         {
             method: 'GET',
             headers: {
@@ -480,7 +480,7 @@ deleteButton.addEventListener('click', async function () {
 
         // Call Python FastAPI DELETE endpoint
         const response = await fetch(
-            `http://127.0.0.1:8000/tasks/${task.id}`,
+            `https://taskora-6a5h.onrender.com/tasks/${task.id}`,
             {
                 method: 'DELETE',
                 headers: {
@@ -631,7 +631,7 @@ Object.entries(taskColumns).forEach(([status, column]) => {
             async function updateTaskViaApi(taskId, updateData) {
 
                 const response = await fetch(
-                    `http://127.0.0.1:8000/tasks/${taskId}`,
+                    `https://taskora-6a5h.onrender.com/tasks/${taskId}`,
                     {
                         method: 'PUT',
                         headers: {
@@ -918,7 +918,7 @@ const apiTaskData = {
     allow_duplicate: false
 };
 
-let apiUrl = 'http://127.0.0.1:8000/tasks';
+let apiUrl = 'https://taskora-6a5h.onrender.com/tasks';
 let apiMethod = 'POST';
 
 // Select API method for editing
