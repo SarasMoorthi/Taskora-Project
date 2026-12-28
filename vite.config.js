@@ -21,7 +21,9 @@ export default defineConfig({
                 index: resolve(projectRoot, 'frontend/index.html'),
                 login: resolve(projectRoot, 'frontend/login.html'),
                 signup: resolve(projectRoot, 'frontend/signup.html'),
-                dashboard: resolve(projectRoot, 'frontend/dashboard.html')
+                dashboard: resolve(projectRoot, 'frontend/dashboard.html'),
+                forgotPassword: resolve(projectRoot, 'frontend/forgot-password.html'),
+                resetPassword: resolve(projectRoot, 'frontend/reset-password.html')
             }
         }
     }

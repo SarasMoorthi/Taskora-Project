@@ -81,3 +81,59 @@ if (error) {
     });
 
 }
+
+ 
+// ===================================
+// RESET PASSWORD FUNCTIONALITY
+// ===================================
+
+const resetPasswordForm = document.getElementById('resetPasswordForm');
+
+if (resetPasswordForm) {
+
+    resetPasswordForm.addEventListener('submit', async function(event) {
+
+        event.preventDefault();
+
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const message = document.getElementById('message');
+
+        // Check whether passwords match
+        if (newPassword !== confirmPassword) {
+            message.textContent = 'Passwords do not match!';
+            return;
+        }
+
+        // Check whether the reset link created a valid session
+        const { data: { session }, error: sessionError } =
+            await supabase.auth.getSession();
+
+        if (sessionError || !session) {
+            message.textContent =
+                'Your password reset link is invalid or expired. Please request a new link.';
+            return;
+        }
+
+        // Update password in Supabase Auth
+        const { error } = await supabase.auth.updateUser({
+            password: newPassword
+        });
+
+        if (error) {
+            message.textContent = error.message;
+        } else {
+            message.textContent = 'Password updated successfully! Redirecting to login...';
+
+            resetPasswordForm.reset();
+
+            await supabase.auth.signOut();
+
+            setTimeout(() => {
+                window.location.href = '/login.html';
+            }, 3000);
+        }
+
+    });
+
+}
