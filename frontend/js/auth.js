@@ -23,12 +23,20 @@ if (signupForm) {
 
         const message = document.getElementById('message');
 
-        if (error) {
-            message.textContent = error.message;
-        } else {
-            message.textContent = 'Registration successful! Please check your email for confirmation.';
-            signupForm.reset();
-        }
+   
+if (error) {
+    message.textContent = error.message;
+} else {
+    message.textContent =
+        'Registration submitted! Please check your email for confirmation. If you already have an account, please log in instead.';
+
+    signupForm.reset();
+
+    setTimeout(() => {
+        window.location.href = '/login.html';
+    }, 3000);
+}
+
 
     });
 
