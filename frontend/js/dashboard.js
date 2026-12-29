@@ -695,49 +695,60 @@ Object.entries(taskColumns).forEach(([status, column]) => {
                 taskColumns[originalStatus].container
             );
 
-            // Update remaining cards in original column
-            if (originalStatus !== status) {
 
-                const remainingCards = [
-                    ...originalContainer.querySelectorAll('.task-card')
-                ];
+// Prepare all required updates
+const updatePromises = [];
 
-                for (let i = 0; i < remainingCards.length; i++) {
+// Update remaining cards in the original column
+if (originalStatus !== status) {
 
-                    await updateTaskViaApi(
-    remainingCards[i].dataset.taskId,
-    {
-        sort_order: i
-    },
-    session.access_token
-);
+    const remainingCards = [
+        ...originalContainer.querySelectorAll('.task-card')
+    ];
 
-                }
+    remainingCards.forEach((card, index) => {
+        updatePromises.push(
+            updateTaskViaApi(
+                card.dataset.taskId,
+                { sort_order: index },
+                session.access_token
+            )
+        );
+    });
+}
 
-            }
+// Update destination column order
+const destinationCards = [
+    ...container.querySelectorAll('.task-card')
+];
 
-            // Update destination column status and order
-            const destinationCards = [
-                ...container.querySelectorAll('.task-card')
-            ];
+destinationCards.forEach((card, index) => {
 
-            for (let i = 0; i < destinationCards.length; i++) {
+    const updateData = {
+        sort_order: index
+    };
 
-               await updateTaskViaApi(
-    destinationCards[i].dataset.taskId,
-    {
-        status: status,
-        sort_order: i
-    },
-    session.access_token
-);
-            }
+    // Change status only for the dragged task
+    if (card.dataset.taskId === draggedCard.dataset.taskId) {
+        updateData.status = status;
+    }
 
-            console.log(
-                'Drag and drop updates completed through Python API'
-            );
+    updatePromises.push(
+        updateTaskViaApi(
+            card.dataset.taskId,
+            updateData,
+            session.access_token
+        )
+    );
+});
 
-            await loadTasks();
+// Execute all updates concurrently
+await Promise.all(updatePromises);
+
+console.log('Drag and drop updates completed through Python API');
+
+await loadTasks();
+
 
 
         } catch (error) {
