@@ -328,12 +328,23 @@ try {
 
 } catch (error) {
 
-    console.error('Unable to load tasks:', error);
-    alert('Unable to load tasks: ' + error.message);
-    return;
+    console.error('Drag and drop update error:', error);
+
+    // Show the error immediately
+    window.alert(
+        error instanceof Error
+            ? error.message
+            : 'Unable to update task position. Please try again.'
+    );
+
+    // Restore the task positions after the popup closes
+    try {
+        await loadTasks();
+    } catch (reloadError) {
+        console.error('Unable to reload tasks:', reloadError);
+    }
 
 }
-
 
             // Update active task counter
 updateActiveTaskSummary(tasks);
