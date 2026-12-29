@@ -281,11 +281,14 @@ function updateActiveTaskSummary(tasks) {
 }
 
 
-        // =============================================
-        // 6. LOAD TASKS FROM SUPABASE
-        // =============================================
+// =============================================
+// 6. LOAD TASKS FROM SUPABASE
+// =============================================
 
-        async function loadTasks() {
+// Store the latest tasks for frontend validation
+let cachedTasks = [];
+
+async function loadTasks() {
 
   
 // =============================================
@@ -322,10 +325,12 @@ try {
         );
     }
 
-    tasks = result.tasks || [];
+   tasks = result.tasks || [];
 
-    console.log('Tasks loaded through Python API:', tasks.length);
+// Keep the latest tasks available for frontend validation
+cachedTasks = tasks;
 
+console.log('Tasks loaded through Python API:', tasks.length);
 } catch (error) {
 
     console.error('Drag and drop update error:', error);
@@ -382,6 +387,7 @@ card.draggable = true;
 
 card.dataset.taskId = task.id;
 card.dataset.status = task.status;
+card.dataset.userId = task.user_id;
 
 card.addEventListener('dragstart', function (event) {
     event.dataTransfer.effectAllowed = 'move';
@@ -689,6 +695,32 @@ Object.entries(taskColumns).forEach(([status, column]) => {
             const originalStatus = draggedCard.dataset.status;
 
 
+// =============================================
+// FRONTEND ACTIVE TASK LIMIT VALIDATION
+// =============================================
+
+if (
+    !ACTIVE_STATUSES.includes(originalStatus) &&
+    ACTIVE_STATUSES.includes(status)
+) {
+
+    const taskOwnerId = draggedCard.dataset.userId;
+
+    const activeTaskCount = cachedTasks.filter(task =>
+        task.user_id === taskOwnerId &&
+        ACTIVE_STATUSES.includes(task.status)
+    ).length;
+
+    if (activeTaskCount >= ACTIVE_TASK_LIMIT) {
+
+        window.alert(
+            'This user already has 10 active tasks. Complete an existing task before activating another.'
+        );
+
+        await loadTasks();
+        return;
+    }
+}
 
 
             const originalContainer = document.getElementById(
